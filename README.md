@@ -46,6 +46,17 @@ This explicitly replaces the installed skill; back up any local customizations f
 - **Codex rejects the configured model:** review `~/.codex/config.toml` (or the config under your custom `CODEX_HOME`) and select a model supported by your account. This skill does not pin a Codex model or modify your configuration.
 - **Codex sandbox warning on Ubuntu:** install the system bubblewrap package if needed (`sudo apt install bubblewrap`). If the sandbox cannot initialize, stop and investigate; never disable it to make a consultation succeed.
 
+## Quota status line (optional)
+
+`statusline/statusline-quota.sh` is a Claude Code status line that shows `user@host:path`, the git branch (plus `[wt]` in a linked worktree) and remaining-quota bars per agent, one agent per line for narrow split panes. It needs `jq` and [quota-cli](https://crates.io/crates/quota-cli). Numbers come from a cache refreshed in the background when older than 5 minutes.
+
+```bash
+install -m 755 statusline/statusline-quota.sh ~/.claude/statusline-quota.sh
+# ~/.claude/settings.json
+#   "statusLine": { "type": "command", "command": "~/.claude/statusline-quota.sh" }
+~/.claude/statusline-quota.sh refresh   # force a refresh
+```
+
 ## Safety and limitations
 
 Codex uses its read-only sandbox and no approvals. OpenCode uses a dedicated deny-all-tools agent and a temporary working directory; it sees the selected context Claude sends rather than inspecting the repository directly. OpenCode permissions are not an OS sandbox. Global plugins, project configuration (Codex), CLI bugs and model prompt injection remain risks. Review your configurations before use. External providers receive prompts and code excerpts, and normal subscription quotas or configured billing apply. Do not use with code you are not authorized to share. CLI sessions may be stored locally by the CLIs. An initial live Codex consultation succeeded after closing stdin and selecting a supported model. The updated invocation and OpenCode consultation route still need runtime verification. Verify agent permissions with a harmless test before use.
