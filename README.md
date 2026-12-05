@@ -40,9 +40,15 @@ install -m 644 skills/second-opinion/SKILL.md "${CLAUDE_CONFIG_DIR:-$HOME/.claud
 
 This explicitly replaces the installed skill; back up any local customizations first. The agent configurations are unchanged for this feature. Restart Claude Code if needed.
 
+## Troubleshooting
+
+- **Consultation hangs waiting for input:** both non-interactive consultation commands redirect stdin from `/dev/null`. Update the installed skill if using an older copy. A long-running inference may still hit the configured timeout; report timeouts rather than repeatedly retrying.
+- **Codex rejects the configured model:** review `~/.codex/config.toml` (or the config under your custom `CODEX_HOME`) and select a model supported by your account. This skill does not pin a Codex model or modify your configuration.
+- **Codex sandbox warning on Ubuntu:** install the system bubblewrap package if needed (`sudo apt install bubblewrap`). If the sandbox cannot initialize, stop and investigate; never disable it to make a consultation succeed.
+
 ## Safety and limitations
 
-Codex uses its read-only sandbox and no approvals. OpenCode uses a dedicated deny-all-tools agent and a temporary working directory; it sees the selected context Claude sends rather than inspecting the repository directly. OpenCode permissions are not an OS sandbox. Global plugins, project configuration (Codex), CLI bugs and model prompt injection remain risks. Review your configurations before use. External providers receive prompts and code excerpts, and normal subscription quotas or configured billing apply. Do not use with code you are not authorized to share. CLI sessions may be stored locally by the CLIs. This initial release has not been integration-tested against live authenticated services. Verify agent permissions with a harmless test before use.
+Codex uses its read-only sandbox and no approvals. OpenCode uses a dedicated deny-all-tools agent and a temporary working directory; it sees the selected context Claude sends rather than inspecting the repository directly. OpenCode permissions are not an OS sandbox. Global plugins, project configuration (Codex), CLI bugs and model prompt injection remain risks. Review your configurations before use. External providers receive prompts and code excerpts, and normal subscription quotas or configured billing apply. Do not use with code you are not authorized to share. CLI sessions may be stored locally by the CLIs. An initial live Codex consultation succeeded after closing stdin and selecting a supported model. The updated invocation and OpenCode consultation route still need runtime verification. Verify agent permissions with a harmless test before use.
 
 ## Uninstall
 
