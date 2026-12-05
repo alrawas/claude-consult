@@ -20,12 +20,25 @@ Restart Claude Code if needed. No existing files are overwritten. The installer 
 
 Inside Claude Code:
 
+- `/second-opinion models` — refresh and list the OpenCode Go catalogue without a consultation.
+- `/second-opinion auto Review this implementation for concurrency issues` — research current available models and select one OpenCode Go consultant for the task.
 - `/second-opinion codex Review the current diff for race conditions`
 - `/second-opinion kimi Is this abstraction necessary?`
 - `/second-opinion all Challenge this architecture`
 - `/second-opinion opencode-go/EXACT-ID Explain this failure`
 
-Natural language requests to consult external models also work. Model IDs are discovered at runtime. No OpenSpec dependency.
+Natural language requests to consult external models also work. For example: “Choose the best currently available OpenCode Go model to review this design.” Auto mode researches public model information using Claude's web search when available, explains the choice, and never silently falls back to another provider. It sends only public model names and generic task categories to web search, not repository context. Catalogue availability does not guarantee quota or promotional pricing. Model IDs are discovered at runtime. No OpenSpec dependency.
+
+## Update an existing installation
+
+From your local clone, review local changes before updating:
+
+```bash
+git pull --ff-only
+install -m 644 skills/second-opinion/SKILL.md "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/second-opinion/SKILL.md"
+```
+
+This explicitly replaces the installed skill; back up any local customizations first. The agent configurations are unchanged for this feature. Restart Claude Code if needed.
 
 ## Safety and limitations
 
