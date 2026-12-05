@@ -37,21 +37,21 @@ Use the user's question and relevant repository evidence (selected excerpts, dif
 
 ## Execute
 
-Use the Bash tool with a finite timeout (up to 600 seconds per call). Pass the brief as a safely quoted argument or a quoted heredoc; never interpolate untrusted text into executable shell syntax. For independent consultants, issue separate Bash calls in parallel when supported. Do not retry failures indefinitely.
+Use the Bash tool with a finite timeout (up to 600 seconds per call). Pass the brief as a safely quoted argument or a quoted heredoc; never interpolate untrusted text into executable shell syntax. For independent consultants, issue separate Bash calls in parallel when supported. Do not retry failures indefinitely. For every non-interactive consultation, explicitly redirect standard input from `/dev/null` (including when adapting the examples for V2 or a different model). Pass the complete prompt as an argument, not via stdin. If a CLI times out or requests interactive input, report the failure rather than launching an interactive session.
 
 Codex (from the current project):
 
 ```bash
-codex exec --sandbox read-only -c 'approval_policy="never"' 'QUESTION AND CONTEXT'
+codex exec --sandbox read-only -c 'approval_policy="never"' 'QUESTION AND CONTEXT' </dev/null
 ```
 
-Ask Codex to avoid reading secrets or unrelated files. The read-only sandbox is not a confidentiality boundary; use only in trusted repositories. If sandbox setup fails, stop rather than weaken it.
+Ask Codex to avoid reading secrets or unrelated files. The read-only sandbox is not a confidentiality boundary; use only in trusted repositories. If sandbox setup fails, stop rather than weaken it. If Codex reports an unsupported configured model, report the error and ask the user to select a supported model in their local Codex configuration; do not hardcode a replacement or change their configuration automatically.
 
 OpenCode: use the dedicated `second-opinion-reviewer` agent supplied with this skill. It denies all model tools; Claude must provide selected context in the prompt. Run from a fresh temporary directory to avoid project-specific configuration. For OpenCode V2 use `--standalone` to avoid inheriting an existing shared server; for V1 omit that option. Check `opencode --version` and `opencode run --help`; stop if the installed version does not support the documented options. Example for V1:
 
 ```bash
 scratch=$(mktemp -d)
-(cd "$scratch" && opencode run --agent second-opinion-reviewer -m 'opencode-go/EXACT-ID' 'QUESTION AND CONTEXT')
+(cd "$scratch" && opencode run --agent second-opinion-reviewer -m 'opencode-go/EXACT-ID' 'QUESTION AND CONTEXT' </dev/null)
 status=$?
 rmdir "$scratch" 2>/dev/null || true
 exit "$status"
