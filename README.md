@@ -48,7 +48,7 @@ This explicitly replaces the installed skill; back up any local customizations f
 
 ## Quota status line (optional)
 
-`statusline/statusline-quota.sh` is a Claude Code status line that shows `user@host:path`, the git branch (plus `[wt]` in a linked worktree) and remaining-quota bars per agent, one agent per line for narrow split panes. It needs `jq` and [quota-cli](https://crates.io/crates/quota-cli). Numbers come from a cache refreshed in the background when older than 5 minutes.
+`statusline/statusline-quota.sh` is a Claude Code status line that shows `user@host:path`, the git branch (plus `[wt]` in a linked worktree) and remaining-quota bars per agent with reset times (5h as `HH:MM`, week as `Day HH:MM`), one agent per line for narrow split panes. Reset times use `Asia/Beirut`; change the `TZ=` on the `jq` call for another zone (DST is handled by tzdata). It needs `jq` and [quota-cli](https://crates.io/crates/quota-cli). Numbers come from a cache refreshed in the background when older than 5 minutes.
 
 ```bash
 install -m 755 statusline/statusline-quota.sh ~/.claude/statusline-quota.sh

@@ -41,11 +41,15 @@ bar() {
   printf '\033[%sm%s\033[00m %s%%' "$c" "$s" "$p"
 }
 
+# Reset times shown in Beirut time (TZ=Asia/Beirut; tzdata handles DST).
 # Narrow-pane layout: one provider per line (quota-cli order: Claude, Codex, OC-Go), names padded so bars align.
 lines="" prev=""
-while IFS=$'\t' read -r prov label pct; do
+while IFS=$'\t' read -r prov label pct reset; do
   case $prov in claude) name=Claude ;; codex) name=Codex ;; opencode-go) name=OC-Go ;; *) name=$prov ;; esac
   if [ "$prov" != "$prev" ]; then lines+="${lines:+$'\n'}$(printf '%-6s' "$name")"; prev=$prov; fi
   lines+=" $label $(bar "$pct")"
-done < <(jq -r '.[] | .provider as $p | .windows[] | [$p, .label, .remainingPercent] | @tsv' "$cache" 2>/dev/null)
+  [ -n "$reset" ] && lines+=" →$reset"
+done < <(TZ=Asia/Beirut jq -r '.[] | .provider as $p | .windows[]
+  | (if .label == "5h" then "%H:%M" elif .label == "Wk" then "%a %H:%M" else "" end) as $fmt
+  | [$p, .label, .remainingPercent, (if .resetAt and $fmt != "" then (.resetAt | strflocaltime($fmt)) else "" end)] | @tsv' "$cache" 2>/dev/null)
 printf '%s' "$lines"
